@@ -74,6 +74,7 @@ import org.example.project.resources.err_username_short
 import org.example.project.ui.common.AdaptiveLayout
 import org.example.project.ui.common.WidthClass
 import org.example.project.ui.common.currentAdaptiveLayout
+import org.example.project.ui.common.LanguageToggle
 import org.example.project.ui.common.messageRes
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -114,13 +115,18 @@ fun AuthScreen(
             SnackbarHost(snackbarHostState, Modifier.navigationBarsPadding().imePadding())
         },
     ) { padding ->
-        AuthContent(
-            state = state,
-            onIntent = viewModel::onIntent,
-            usernameFocus = usernameFocus,
-            passwordFocus = passwordFocus,
-            modifier = Modifier.padding(padding),
-        )
+        Box(Modifier.fillMaxSize()) {
+            AuthContent(
+                state = state,
+                onIntent = viewModel::onIntent,
+                usernameFocus = usernameFocus,
+                passwordFocus = passwordFocus,
+                modifier = Modifier.padding(padding),
+            )
+            Box(Modifier.align(Alignment.TopEnd).safeContentPadding().padding(8.dp)) {
+                LanguageToggle()
+            }
+        }
     }
 }
 

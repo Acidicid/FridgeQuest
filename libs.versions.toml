@@ -15,6 +15,9 @@ ksafe = "3.3.0"
 # Lab 7
 material3-adaptive = "1.3.0"      # під Compose Multiplatform 1.12
 window-core = "1.5.1"
+# Lab 8
+paging = "3.5.3"
+coil = "3.5.0"
 
 [libraries]
 logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
@@ -54,3 +57,15 @@ ksafe = { module = "eu.anifantakis:ksafe", version.ref = "ksafe" }
 # Material3 Adaptive (WindowSizeClass)
 material3-adaptive = { module = "org.jetbrains.compose.material3.adaptive:adaptive", version.ref = "material3-adaptive" }
 window-core = { module = "org.jetbrains.androidx.window:window-core", version.ref = "window-core" }
+
+# Material3 Adaptive: розмітка список-деталі для Navigation 3
+material3-adaptive-layout = { module = "org.jetbrains.compose.material3.adaptive:adaptive-layout", version.ref = "material3-adaptive" }
+material3-adaptive-navigation3 = { module = "org.jetbrains.compose.material3.adaptive:adaptive-navigation3", version.ref = "material3-adaptive" }
+
+# Paging 3 (KMP)
+androidx-paging-common = { module = "androidx.paging:paging-common", version.ref = "paging" }
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "paging" }
+
+# Coil 3 - завантаження картинок (через наш Ktor)
+coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+coil-network-ktor3 = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }

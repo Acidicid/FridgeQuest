@@ -1,16 +1,40 @@
 package org.example.project.ui.home
 
 import androidx.lifecycle.viewModelScope
+import androidx.paging.Pager
+import androidx.paging.PagingConfig
+import androidx.paging.PagingData
+import androidx.paging.cachedIn
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 import org.example.project.core.mvi.MviViewModel
 import org.example.project.domain.model.AppResult
+import org.example.project.domain.model.Recipe
 import org.example.project.domain.usecase.GetCurrentUserUseCase
+import org.example.project.domain.usecase.GetRecipesPageUseCase
 import org.example.project.domain.usecase.LogoutUseCase
 
 class HomeViewModel(
     private val getCurrentUser: GetCurrentUserUseCase,
     private val logout: LogoutUseCase,
+    private val getRecipesPage: GetRecipesPageUseCase,
 ) : MviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
+
+    /**
+     * Пагінований список рецептів.
+     * cachedIn(viewModelScope) - щоб при повороті екрана чи переході на деталі
+     * список не завантажувався заново, а брався з кешу ViewModel.
+     */
+    val recipes: Flow<PagingData<Recipe>> = Pager(
+        config = PagingConfig(
+            pageSize = PAGE_SIZE,
+            initialLoadSize = PAGE_SIZE * 2, // перший екран заповнюємо з запасом
+            prefetchDistance = PAGE_SIZE / 2, // за скільки елементів до кінця просити наступну сторінку
+            enablePlaceholders = false,
+        ),
+        // фабрика: після кожного refresh() Paging створює НОВИЙ PagingSource
+        pagingSourceFactory = { RecipesPagingSource(getRecipesPage) },
+    ).flow.cachedIn(viewModelScope)
 
     init {
         loadUser()
@@ -18,20 +42,16 @@ class HomeViewModel(
 
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
-            HomeIntent.RefreshClicked -> loadUser()
             HomeIntent.LogoutClicked -> doLogout()
         }
     }
 
     private fun loadUser() {
-        if (currentState.isLoading) return
         viewModelScope.launch {
-            setState { copy(isLoading = true) }
             when (val result = getCurrentUser()) {
                 is AppResult.Success -> setState { copy(user = result.data) }
                 is AppResult.Error -> sendEffect(HomeEffect.ShowError(result.error))
             }
-            setState { copy(isLoading = false) }
         }
     }
 
@@ -42,5 +62,9 @@ class HomeViewModel(
             logout()
             sendEffect(HomeEffect.NavigateToAuth)
         }
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 10
     }
 }

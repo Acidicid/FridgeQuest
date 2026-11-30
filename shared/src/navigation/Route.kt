@@ -6,5 +6,8 @@ import androidx.navigation3.runtime.NavKey
 sealed interface Route : NavKey {
     data object Onboarding : Route
     data object Auth : Route
+    /** Список рецептів (панель "список"). */
     data object Home : Route
+    /** Деталі рецепта (панель "деталі"). */
+    data class RecipeDetail(val recipeId: Int) : Route
 }

@@ -32,6 +32,13 @@ dependencies:
   # Lab 7: WindowSizeClass
   - $libs.material3.adaptive
   - $libs.window.core
+  # Lab 8: list-detail, Paging, картинки
+  - $libs.material3.adaptive.layout
+  - $libs.material3.adaptive.navigation3
+  - $libs.androidx.paging.common
+  - $libs.androidx.paging.compose
+  - $libs.coil.compose
+  - $libs.coil.network.ktor3
 
 dependencies@android:
   - $compose.uiTooling

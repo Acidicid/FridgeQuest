@@ -40,4 +40,19 @@
     <string name="error_timeout">The server is taking too long. Try again</string>
     <string name="error_server">Server error. Try again later</string>
     <string name="error_unknown">Something went wrong. Try again</string>
+    <!-- Lab 8: recipes -->
+    <string name="recipes_subtitle">Pick today's cooking quest</string>
+    <string name="recipes_refresh">Refresh</string>
+    <string name="recipes_retry">Retry</string>
+    <string name="recipes_empty">No recipes yet</string>
+    <string name="recipes_append_error">Couldn't load more recipes.</string>
+    <string name="recipes_meta">%1$d min · %2$d servings</string>
+    <string name="recipe_rating">Rating %1$s</string>
+    <string name="recipe_time">%1$d min</string>
+    <string name="recipe_servings">%1$d servings</string>
+    <string name="recipe_calories">%1$d kcal</string>
+    <string name="recipe_ingredients">Ingredients</string>
+    <string name="recipe_instructions">Steps</string>
+    <string name="recipe_back">Back</string>
+    <string name="recipe_placeholder">Choose a recipe from the list</string>
 </resources>

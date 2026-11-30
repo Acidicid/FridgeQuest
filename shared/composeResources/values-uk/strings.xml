@@ -40,4 +40,19 @@
     <string name="error_timeout">Сервер довго не відповідає. Спробуй ще раз</string>
     <string name="error_server">Помилка сервера. Спробуй пізніше</string>
     <string name="error_unknown">Щось пішло не так. Спробуй ще раз</string>
+    <!-- Lab 8: recipes -->
+    <string name="recipes_subtitle">Обери кулінарний квест на сьогодні</string>
+    <string name="recipes_refresh">Оновити</string>
+    <string name="recipes_retry">Повторити</string>
+    <string name="recipes_empty">Рецептів поки немає</string>
+    <string name="recipes_append_error">Не вдалося довантажити рецепти.</string>
+    <string name="recipes_meta">%1$d хв · %2$d порц.</string>
+    <string name="recipe_rating">Рейтинг %1$s</string>
+    <string name="recipe_time">%1$d хв</string>
+    <string name="recipe_servings">%1$d порц.</string>
+    <string name="recipe_calories">%1$d ккал</string>
+    <string name="recipe_ingredients">Інгредієнти</string>
+    <string name="recipe_instructions">Кроки</string>
+    <string name="recipe_back">Назад</string>
+    <string name="recipe_placeholder">Обери рецепт зі списку</string>
 </resources>

@@ -1,5 +1,7 @@
 package org.example.project.ui.main
 
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import co.touchlab.kermit.Logger
@@ -36,6 +38,13 @@ class MainViewModel(
     private val _state = MutableStateFlow(MainState())
     val state: StateFlow<MainState> = _state.asStateFlow()
 
+    /**
+     * Стек екранів живе тут, а не в remember{} у Compose:
+     * ViewModel переживає поворот екрана і перебудову UI при зміні мови,
+     * тож користувач лишається на тому ж екрані, а не "вилітає" на логін.
+     */
+    val backStack: SnapshotStateList<Route> = mutableStateListOf()
+
     private val _effects = Channel<MainEffect>(Channel.BUFFERED)
     val effects: Flow<MainEffect> = _effects.receiveAsFlow()
 
@@ -51,6 +60,7 @@ class MainViewModel(
                 loggedIn -> Route.Home
                 else -> Route.Auth
             }
+            if (backStack.isEmpty()) backStack.add(route)
             _state.value = MainState(startRoute = route)
         }
 
