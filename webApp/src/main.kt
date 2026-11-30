@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.window.ComposeViewport
 import eu.anifantakis.lib.ksafe.KSafe
+import eu.anifantakis.lib.ksafe.awaitCacheReady // це extension-функція, тому потрібен окремий імпорт
 import org.example.project.di.initKoin
 import org.koin.mp.KoinPlatform
 

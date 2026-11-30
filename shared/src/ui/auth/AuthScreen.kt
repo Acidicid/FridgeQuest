@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +71,9 @@ import org.example.project.resources.err_username_chars
 import org.example.project.resources.err_username_empty
 import org.example.project.resources.err_username_long
 import org.example.project.resources.err_username_short
+import org.example.project.ui.common.AdaptiveLayout
+import org.example.project.ui.common.WidthClass
+import org.example.project.ui.common.currentAdaptiveLayout
 import org.example.project.ui.common.messageRes
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -126,9 +131,29 @@ private fun AuthContent(
     usernameFocus: FocusRequester,
     passwordFocus: FocusRequester,
     modifier: Modifier = Modifier,
+    layout: AdaptiveLayout = currentAdaptiveLayout(),
 ) {
-    val keyboard = LocalSoftwareKeyboardController.current
+    if (layout.useTwoPanes) {
+        TwoPaneAuth(state, onIntent, usernameFocus, passwordFocus, layout, modifier)
+    } else {
+        SinglePaneAuth(state, onIntent, usernameFocus, passwordFocus, layout, modifier)
+    }
+}
 
+/**
+ * Телефон у портреті (Compact) і планшет у портреті (Medium):
+ * шапка над карткою, усе по центру в одну колонку.
+ */
+@Composable
+private fun SinglePaneAuth(
+    state: AuthState,
+    onIntent: (AuthIntent) -> Unit,
+    usernameFocus: FocusRequester,
+    passwordFocus: FocusRequester,
+    layout: AdaptiveLayout,
+    modifier: Modifier,
+) {
+    val isMedium = layout.width == WidthClass.Medium
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -139,156 +164,244 @@ private fun AuthContent(
         contentAlignment = Alignment.Center,
     ) {
         Column(
-            modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(24.dp),
+            modifier = Modifier
+                .widthIn(max = if (isMedium) 480.dp else 420.dp)
+                .fillMaxWidth()
+                .padding(if (isMedium) 40.dp else 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            AuthHeader()
+            AuthHeader(onBrandPanel = false, showLogo = true)
             Spacer(Modifier.height(32.dp))
-
-            Surface(
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant),
-                shadowElevation = 2.dp,
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    // --- Імʼя користувача: дія клавіатури "Next" -> фокус на пароль
-                    OutlinedTextField(
-                        value = state.username,
-                        onValueChange = { onIntent(AuthIntent.UsernameChanged(it)) },
-                        label = { Text(stringResource(Res.string.auth_username)) },
-                        singleLine = true,
-                        enabled = !state.isLoading,
-                        isError = state.usernameError != null,
-                        supportingText = state.usernameError?.let { errorText(it.message()) },
-                        keyboardOptions = KeyboardOptions(
-                            capitalization = KeyboardCapitalization.None,
-                            autoCorrectEnabled = false,
-                            keyboardType = KeyboardType.Ascii,
-                            imeAction = ImeAction.Next,
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onNext = { passwordFocus.requestFocus() },
-                        ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(usernameFocus),
-                    )
-
-                    // --- Пароль: дія клавіатури "Done" -> те саме, що кнопка "Увійти"
-                    OutlinedTextField(
-                        value = state.password,
-                        onValueChange = { onIntent(AuthIntent.PasswordChanged(it)) },
-                        label = { Text(stringResource(Res.string.auth_password)) },
-                        singleLine = true,
-                        enabled = !state.isLoading,
-                        isError = state.passwordError != null,
-                        supportingText = state.passwordError?.let { errorText(it.message()) },
-                        visualTransformation = if (state.isPasswordVisible) {
-                            VisualTransformation.None
-                        } else {
-                            PasswordVisualTransformation()
-                        },
-                        trailingIcon = {
-                            TextButton(onClick = { onIntent(AuthIntent.TogglePasswordVisibility) }) {
-                                Text(
-                                    stringResource(
-                                        if (state.isPasswordVisible) Res.string.auth_hide else Res.string.auth_show
-                                    )
-                                )
-                            }
-                        },
-                        keyboardOptions = KeyboardOptions(
-                            autoCorrectEnabled = false,
-                            keyboardType = KeyboardType.Password,
-                            imeAction = ImeAction.Done,
-                        ),
-                        keyboardActions = KeyboardActions(
-                            onDone = {
-                                keyboard?.hide()
-                                onIntent(AuthIntent.SignInClicked)
-                            },
-                        ),
-                        modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus),
-                    )
-
-                    Spacer(Modifier.height(4.dp))
-
-                    Button(
-                        onClick = {
-                            keyboard?.hide()
-                            onIntent(AuthIntent.SignInClicked)
-                        },
-                        enabled = !state.isLoading,
-                        modifier = Modifier.fillMaxWidth().height(56.dp),
-                    ) {
-                        if (state.isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(24.dp),
-                                strokeWidth = 2.dp,
-                                color = MaterialTheme.colorScheme.onPrimary,
-                            )
-                        } else {
-                            Text(stringResource(Res.string.auth_sign_in))
-                        }
-                    }
-                }
-            }
-
-            Spacer(Modifier.height(16.dp))
-            Text(
-                text = stringResource(Res.string.auth_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
+            AuthForm(state, onIntent, usernameFocus, passwordFocus)
         }
     }
 }
 
+/**
+ * Широке вікно (Expanded) або телефон у ландшафті:
+ * зліва кольорова панель з брендом, справа форма.
+ * У ландшафті телефона висоти мало, тому логотип ховаємо, а обидві панелі скроляться.
+ */
 @Composable
-private fun AuthHeader() {
-    Box(
-        modifier = Modifier
-            .size(96.dp)
-            .clip(CircleShape)
-            .background(MaterialTheme.colorScheme.primaryContainer),
-        contentAlignment = Alignment.Center,
-    ) {
+private fun TwoPaneAuth(
+    state: AuthState,
+    onIntent: (AuthIntent) -> Unit,
+    usernameFocus: FocusRequester,
+    passwordFocus: FocusRequester,
+    layout: AdaptiveLayout,
+    modifier: Modifier,
+) {
+    Row(modifier = modifier.fillMaxSize()) {
+        // --- Ліва панель: бренд
         Box(
             modifier = Modifier
-                .size(60.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.secondary),
+                .weight(1f)
+                .fillMaxHeight()
+                .background(MaterialTheme.colorScheme.primaryContainer)
+                .safeContentPadding()
+                .verticalScroll(rememberScrollState()),
             contentAlignment = Alignment.Center,
         ) {
-            Text(
-                text = "FQ",
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSecondary,
-            )
+            Column(
+                modifier = Modifier.widthIn(max = 420.dp).padding(32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AuthHeader(onBrandPanel = true, showLogo = !layout.isShort)
+            }
+        }
+
+        // --- Права панель: форма
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxHeight()
+                .background(MaterialTheme.colorScheme.background)
+                .safeContentPadding()
+                .imePadding()
+                .verticalScroll(rememberScrollState()),
+            contentAlignment = Alignment.Center,
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 420.dp)
+                    .fillMaxWidth()
+                    .padding(if (layout.isShort) 16.dp else 32.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                AuthForm(state, onIntent, usernameFocus, passwordFocus)
+            }
         }
     }
+}
+
+/** Картка з полями й кнопкою + підказка. Однакова для всіх розмірів екрана. */
+@Composable
+private fun AuthForm(
+    state: AuthState,
+    onIntent: (AuthIntent) -> Unit,
+    usernameFocus: FocusRequester,
+    passwordFocus: FocusRequester,
+) {
+    val keyboard = LocalSoftwareKeyboardController.current
+
+    Surface(
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.surfaceVariant),
+        shadowElevation = 2.dp,
+    ) {
+        Column(
+            modifier = Modifier.padding(24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            // --- Імʼя користувача: дія клавіатури "Next" -> фокус на пароль
+            OutlinedTextField(
+                value = state.username,
+                onValueChange = { onIntent(AuthIntent.UsernameChanged(it)) },
+                label = { Text(stringResource(Res.string.auth_username)) },
+                singleLine = true,
+                enabled = !state.isLoading,
+                isError = state.usernameError != null,
+                supportingText = state.usernameError?.let { errorText(it.message()) },
+                keyboardOptions = KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Ascii,
+                    imeAction = ImeAction.Next,
+                ),
+                keyboardActions = KeyboardActions(
+                    onNext = { passwordFocus.requestFocus() },
+                ),
+                modifier = Modifier.fillMaxWidth().focusRequester(usernameFocus),
+            )
+
+            // --- Пароль: дія клавіатури "Done" -> те саме, що кнопка "Увійти"
+            OutlinedTextField(
+                value = state.password,
+                onValueChange = { onIntent(AuthIntent.PasswordChanged(it)) },
+                label = { Text(stringResource(Res.string.auth_password)) },
+                singleLine = true,
+                enabled = !state.isLoading,
+                isError = state.passwordError != null,
+                supportingText = state.passwordError?.let { errorText(it.message()) },
+                visualTransformation = if (state.isPasswordVisible) {
+                    VisualTransformation.None
+                } else {
+                    PasswordVisualTransformation()
+                },
+                trailingIcon = {
+                    TextButton(onClick = { onIntent(AuthIntent.TogglePasswordVisibility) }) {
+                        Text(
+                            stringResource(
+                                if (state.isPasswordVisible) Res.string.auth_hide else Res.string.auth_show
+                            )
+                        )
+                    }
+                },
+                keyboardOptions = KeyboardOptions(
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done,
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        keyboard?.hide()
+                        onIntent(AuthIntent.SignInClicked)
+                    },
+                ),
+                modifier = Modifier.fillMaxWidth().focusRequester(passwordFocus),
+            )
+
+            Spacer(Modifier.height(4.dp))
+
+            Button(
+                onClick = {
+                    keyboard?.hide()
+                    onIntent(AuthIntent.SignInClicked)
+                },
+                enabled = !state.isLoading,
+                modifier = Modifier.fillMaxWidth().height(56.dp),
+            ) {
+                if (state.isLoading) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(24.dp),
+                        strokeWidth = 2.dp,
+                        color = MaterialTheme.colorScheme.onPrimary,
+                    )
+                } else {
+                    Text(stringResource(Res.string.auth_sign_in))
+                }
+            }
+        }
+    }
+
     Spacer(Modifier.height(16.dp))
     Text(
+        text = stringResource(Res.string.auth_hint),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
+}
+
+/**
+ * Логотип + назва + привітання.
+ * [onBrandPanel] = true: текст світлий, бо лежить на кольоровій панелі.
+ */
+@Composable
+private fun AuthHeader(onBrandPanel: Boolean, showLogo: Boolean) {
+    val titleColor = if (onBrandPanel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
+    val textColor = if (onBrandPanel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onBackground
+    val subtitleColor = if (onBrandPanel) {
+        MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+    } else {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    }
+
+    if (showLogo) {
+        Box(
+            modifier = Modifier
+                .size(if (onBrandPanel) 128.dp else 96.dp)
+                .clip(CircleShape)
+                .background(
+                    if (onBrandPanel) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.primaryContainer
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(if (onBrandPanel) 80.dp else 60.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondary),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = "FQ",
+                    style = if (onBrandPanel) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSecondary,
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+    Text(
         text = stringResource(Res.string.app_name),
-        style = MaterialTheme.typography.displaySmall,
-        color = MaterialTheme.colorScheme.primary,
+        style = if (onBrandPanel) MaterialTheme.typography.displayMedium else MaterialTheme.typography.displaySmall,
+        color = titleColor,
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(8.dp))
     Text(
         text = stringResource(Res.string.auth_title),
         style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onBackground,
+        color = textColor,
         textAlign = TextAlign.Center,
     )
     Spacer(Modifier.height(4.dp))
     Text(
         text = stringResource(Res.string.auth_subtitle),
         style = MaterialTheme.typography.bodyLarge,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = subtitleColor,
         textAlign = TextAlign.Center,
     )
 }

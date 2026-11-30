@@ -29,6 +29,9 @@ dependencies:
   - $libs.ktor.serialization.kotlinx.json
   - $libs.ksafe
   - $kotlin.serialization.json
+  # Lab 7: WindowSizeClass
+  - $libs.material3.adaptive
+  - $libs.window.core
 
 dependencies@android:
   - $compose.uiTooling
