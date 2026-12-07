@@ -6,6 +6,9 @@ import androidx.paging.PagingConfig
 import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.example.project.core.mvi.MviViewModel
 import org.example.project.domain.model.AppResult
@@ -13,11 +16,15 @@ import org.example.project.domain.model.Recipe
 import org.example.project.domain.usecase.GetCurrentUserUseCase
 import org.example.project.domain.usecase.GetRecipesPageUseCase
 import org.example.project.domain.usecase.LogoutUseCase
+import org.example.project.domain.usecase.ObserveSavedRecipeIdsUseCase
+import org.example.project.domain.usecase.ToggleSavedRecipeUseCase
 
 class HomeViewModel(
     private val getCurrentUser: GetCurrentUserUseCase,
     private val logout: LogoutUseCase,
     private val getRecipesPage: GetRecipesPageUseCase,
+    observeSavedRecipeIds: ObserveSavedRecipeIdsUseCase,
+    private val toggleSavedRecipe: ToggleSavedRecipeUseCase,
 ) : MviViewModel<HomeState, HomeIntent, HomeEffect>(HomeState()) {
 
     /**
@@ -36,6 +43,13 @@ class HomeViewModel(
         pagingSourceFactory = { RecipesPagingSource(getRecipesPage) },
     ).flow.cachedIn(viewModelScope)
 
+    /**
+     * Lab 9: id рецептів, що вже лежать у базі. Підписка на базу, тому сердечко
+     * правильне одразу (і після перезапуску, і після видалення на вкладці "Збережені").
+     */
+    val savedIds: StateFlow<Set<Int>> = observeSavedRecipeIds()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
     init {
         loadUser()
     }
@@ -43,6 +57,9 @@ class HomeViewModel(
     override fun onIntent(intent: HomeIntent) {
         when (intent) {
             HomeIntent.LogoutClicked -> doLogout()
+            is HomeIntent.ToggleSaveClicked -> viewModelScope.launch {
+                toggleSavedRecipe(intent.recipe, isSaved = intent.recipe.id in savedIds.value)
+            }
         }
     }
 

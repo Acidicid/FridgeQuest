@@ -20,7 +20,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -59,6 +64,8 @@ import org.example.project.resources.home_greeting
 import org.example.project.resources.home_greeting_anonymous
 import org.example.project.resources.home_logout
 import org.example.project.resources.recipe_rating
+import org.example.project.resources.save_recipe
+import org.example.project.resources.unsave_recipe
 import org.example.project.resources.recipes_append_error
 import org.example.project.resources.recipes_empty
 import org.example.project.resources.recipes_meta
@@ -86,6 +93,7 @@ fun HomeScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     // PagingData -> LazyPagingItems: обʼєкт, який сам підвантажує сторінки під час скролу
     val recipes = viewModel.recipes.collectAsLazyPagingItems()
+    val savedIds by viewModel.savedIds.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -116,6 +124,8 @@ fun HomeScreen(
                 recipes = recipes,
                 selectedRecipeId = selectedRecipeId,
                 onRecipeClick = onRecipeClick,
+                savedIds = savedIds,
+                onToggleSave = { recipe -> viewModel.onIntent(HomeIntent.ToggleSaveClicked(recipe)) },
                 modifier = Modifier.weight(1f),
             )
         }
@@ -158,6 +168,8 @@ private fun RecipesList(
     recipes: LazyPagingItems<Recipe>,
     selectedRecipeId: Int?,
     onRecipeClick: (Int) -> Unit,
+    savedIds: Set<Int>,
+    onToggleSave: (Recipe) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val refreshState = recipes.loadState.refresh
@@ -203,6 +215,8 @@ private fun RecipesList(
                         recipe = recipe,
                         selected = recipe.id == selectedRecipeId,
                         onClick = { onRecipeClick(recipe.id) },
+                        isSaved = recipe.id in savedIds,
+                        onToggleSave = { onToggleSave(recipe) },
                     )
                 }
 
@@ -243,7 +257,13 @@ private fun RefreshContainer(
 }
 
 @Composable
-private fun RecipeCard(recipe: Recipe, selected: Boolean, onClick: () -> Unit) {
+private fun RecipeCard(
+    recipe: Recipe,
+    selected: Boolean,
+    onClick: () -> Unit,
+    isSaved: Boolean,
+    onToggleSave: () -> Unit,
+) {
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = if (selected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.18f)
@@ -287,6 +307,14 @@ private fun RecipeCard(recipe: Recipe, selected: Boolean, onClick: () -> Unit) {
                         color = MaterialTheme.colorScheme.secondary,
                     )
                 }
+            }
+            // Lab 9: заповнене сердечко = рецепт у базі, контурне = ні
+            IconButton(onClick = onToggleSave) {
+                Icon(
+                    imageVector = if (isSaved) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = stringResource(if (isSaved) Res.string.unsave_recipe else Res.string.save_recipe),
+                    tint = if (isSaved) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

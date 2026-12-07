@@ -20,6 +20,10 @@ import org.example.project.domain.usecase.CompleteOnboardingUseCase
 import org.example.project.domain.usecase.GetCurrentUserUseCase
 import org.example.project.domain.usecase.GetRecipeDetailsUseCase
 import org.example.project.domain.usecase.GetRecipesPageUseCase
+import org.example.project.domain.usecase.ObserveSavedRecipeIdsUseCase
+import org.example.project.domain.usecase.ObserveSavedRecipesUseCase
+import org.example.project.domain.usecase.RemoveSavedRecipeUseCase
+import org.example.project.domain.usecase.ToggleSavedRecipeUseCase
 import org.example.project.domain.usecase.IsOnboardingCompletedUseCase
 import org.example.project.domain.usecase.IsUserLoggedInUseCase
 import org.example.project.domain.usecase.LoginUseCase
@@ -32,6 +36,7 @@ import org.example.project.ui.home.HomeViewModel
 import org.example.project.ui.main.MainViewModel
 import org.example.project.ui.onboarding.OnboardingViewModel
 import org.example.project.ui.recipe.RecipeDetailViewModel
+import org.example.project.ui.saved.SavedViewModel
 import org.koin.core.module.dsl.factoryOf
 import org.koin.core.module.dsl.singleOf
 import org.koin.core.module.dsl.viewModel
@@ -71,6 +76,11 @@ val domainModule = module {
     factoryOf(::ObserveSessionExpiredUseCase)
     factoryOf(::GetRecipesPageUseCase)
     factoryOf(::GetRecipeDetailsUseCase)
+    // Lab 9: збережені рецепти (SavedRecipesRepository приходить з platformModule)
+    factoryOf(::ObserveSavedRecipesUseCase)
+    factoryOf(::ObserveSavedRecipeIdsUseCase)
+    factoryOf(::ToggleSavedRecipeUseCase)
+    factoryOf(::RemoveSavedRecipeUseCase)
 }
 
 val presentationModule = module {
@@ -78,6 +88,7 @@ val presentationModule = module {
     viewModelOf(::OnboardingViewModel)
     viewModelOf(::AuthViewModel)
     viewModelOf(::HomeViewModel)
+    viewModelOf(::SavedViewModel)
     // id рецепта приходить з екрана через parametersOf(recipeId)
     viewModel { params -> RecipeDetailViewModel(recipeId = params.get(), getRecipeDetails = get()) }
 }

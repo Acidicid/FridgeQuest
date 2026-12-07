@@ -2,6 +2,11 @@ product:
   type: kmp/lib
   platforms: [ jvm, android, wasmJs ]
 
+# Lab 9: спільна група Android + Desktop (src@jvmAndAndroid) - тут живе Room.
+# У вебі Room потребує окремого Web Worker-драйвера, тому там своя реалізація сховища.
+aliases:
+  - jvmAndAndroid: [ jvm, android ]
+
 dependencies:
   - $compose.runtime
   - $compose.foundation
@@ -39,6 +44,9 @@ dependencies:
   - $libs.androidx.paging.compose
   - $libs.coil.compose
   - $libs.coil.network.ktor3
+  # Lab 9
+  - $libs.kotlinx.coroutines.core
+  - $libs.compose.material.icons.core
 
 dependencies@android:
   - $compose.uiTooling
@@ -48,6 +56,11 @@ dependencies@android:
   # Lab 6
   - $libs.ktor.client.android
   - $libs.koin.android
+
+# Lab 9: Room + вшитий SQLite лише для Android і Desktop
+dependencies@jvmAndAndroid:
+  - $libs.androidx.room3.runtime
+  - $libs.androidx.sqlite.bundled
 
 dependencies@jvm:
   - $libs.ktor.client.cio
@@ -59,9 +72,30 @@ settings:
   kotlin:
     # плагін kotlinx.serialization для @Serializable моделей запитів/відповідей
     serialization: enabled
+    # expect/actual класи (FridgeQuestDatabaseConstructor) поки в Beta - прибирає попередження
+    freeCompilerArgs:
+      - -Xexpect-actual-classes
+    # Lab 9: KSP-процесор Room генерує код DAO і бази
+    ksp:
+      processors:
+        - $libs.androidx.room3.compiler
   compose:
     enabled: true
     resources:
       packageName: org.example.project.resources
       # Generate public accessors so other modules (and previews) can use Res.*
       exposedAccessors: true
+
+# Lab 9: схема бази експортується в JSON - окрема папка на кожну платформу
+# (KSP запускається для кожної платформи окремо і інакше файли перезаписували б один одного)
+settings@jvm:
+  kotlin:
+    ksp:
+      processorOptions:
+        room.schemaLocation: ./schemas/jvm
+
+settings@android:
+  kotlin:
+    ksp:
+      processorOptions:
+        room.schemaLocation: ./schemas/android

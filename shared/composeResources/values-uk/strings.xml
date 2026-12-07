@@ -55,4 +55,13 @@
     <string name="recipe_instructions">Кроки</string>
     <string name="recipe_back">Назад</string>
     <string name="recipe_placeholder">Обери рецепт зі списку</string>
+    <!-- Lab 9: saved recipes -->
+    <string name="tab_recipes">Рецепти</string>
+    <string name="tab_saved">Збережені</string>
+    <string name="saved_title">Збережені рецепти</string>
+    <string name="saved_subtitle">Лежать на пристрої, доступні без інтернету</string>
+    <string name="saved_empty">Поки нічого не збережено. Натисни сердечко на рецепті, щоб він зʼявився тут.</string>
+    <string name="saved_ingredients">Інгредієнтів: %1$d</string>
+    <string name="save_recipe">Зберегти рецепт</string>
+    <string name="unsave_recipe">Прибрати зі збережених</string>
 </resources>
