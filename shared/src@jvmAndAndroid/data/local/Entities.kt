@@ -15,7 +15,8 @@ import androidx.room3.PrimaryKey
  *
  * Історія версій (лаба 10, "одна зміна - одна версія"):
  *   v1 - початкова схема (лаба 9);
- *   v2 - recipes + meal_type (автоміграція, старі рядки отримують 'Other').
+ *   v2 - recipes + meal_type (автоміграція, старі рядки отримують 'Other');
+ *   v3 - recipes.image_url перейменовано на photo_url (автоміграція + AutoMigrationSpec).
  */
 
 /** Таблиця recipes: один збережений рецепт. id беремо з сервера, щоб не було дублікатів. */
@@ -23,7 +24,7 @@ import androidx.room3.PrimaryKey
 data class RecipeEntity(
     @PrimaryKey val id: Int,
     val name: String,
-    @ColumnInfo(name = "image_url") val imageUrl: String?,
+    @ColumnInfo(name = "photo_url") val imageUrl: String?, // v3: було image_url
     val cuisine: String,
     val difficulty: String,
     @ColumnInfo(name = "prep_time_minutes") val prepTimeMinutes: Int,

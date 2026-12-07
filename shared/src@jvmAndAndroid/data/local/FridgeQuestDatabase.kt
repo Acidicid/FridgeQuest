@@ -2,6 +2,8 @@ package org.example.project.data.local
 
 import androidx.room3.AutoMigration
 import androidx.room3.ConstructedBy
+import androidx.room3.RenameColumn
+import androidx.room3.migration.AutoMigrationSpec
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
@@ -14,10 +16,13 @@ import kotlinx.coroutines.*
  */
 @Database(
     entities = [RecipeEntity::class, RecipeStatsEntity::class, IngredientEntity::class],
-    version = 2,
+    version = 3,
     autoMigrations = [
         // 1 -> 2: нова колонка recipes.meal_type. Room сам порівнює 1.json і 2.json і пише SQL
         AutoMigration(from = 1, to = 2),
+        // 2 -> 3: перейменування колонки. Без spec Room не знає: це rename чи delete+add?
+        // (помилка збережена в docs/lab10/step2-rename-error-without-spec.png)
+        AutoMigration(from = 2, to = 3, spec = Migration2To3::class),
     ],
 )
 @ConstructedBy(FridgeQuestDatabaseConstructor::class)
@@ -45,3 +50,10 @@ fun getRoomDatabase(builder: RoomDatabase.Builder<FridgeQuestDatabase>): FridgeQ
         .build()
 
 const val DATABASE_FILE_NAME = "fridgequest.db"
+
+/**
+ * Підказка для автоміграції 2 -> 3: image_url не видалили, а ПЕРЕЙМЕНУВАЛИ на photo_url.
+ * Room згенерує SQL, який переносить старі значення в нову колонку - посилання на фото збережуться.
+ */
+@RenameColumn(tableName = "recipes", fromColumnName = "image_url", toColumnName = "photo_url")
+class Migration2To3 : AutoMigrationSpec
