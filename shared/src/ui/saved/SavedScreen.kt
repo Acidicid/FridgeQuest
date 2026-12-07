@@ -143,7 +143,9 @@ private fun SavedRecipeCard(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = stringResource(Res.string.recipes_meta, recipe.totalTimeMinutes, recipe.servings),
+                    // meal_type - нова колонка з міграції 1 -> 2
+                    text = stringResource(Res.string.recipes_meta, recipe.totalTimeMinutes, recipe.servings) +
+                        " · " + recipe.mealType,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

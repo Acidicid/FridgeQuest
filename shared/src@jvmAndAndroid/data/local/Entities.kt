@@ -13,9 +13,9 @@ import androidx.room3.PrimaryKey
  *      │
  *      └──── (N) ingredients               звʼязок 1:N - інгредієнти рецепта
  *
- * НАВМИСНО ПРОПУЩЕНО для міграції в лабі 10:
- *   - таблиця кроків приготування (поле `instructions` з JSON);
- *   - колонка `meal_type` (поле `mealType` з JSON).
+ * Історія версій (лаба 10, "одна зміна - одна версія"):
+ *   v1 - початкова схема (лаба 9);
+ *   v2 - recipes + meal_type (автоміграція, старі рядки отримують 'Other').
  */
 
 /** Таблиця recipes: один збережений рецепт. id беремо з сервера, щоб не було дублікатів. */
@@ -29,6 +29,11 @@ data class RecipeEntity(
     @ColumnInfo(name = "prep_time_minutes") val prepTimeMinutes: Int,
     @ColumnInfo(name = "cook_time_minutes") val cookTimeMinutes: Int,
     val servings: Int,
+    /**
+     * v2: тип страви (Dinner, Lunch...). defaultValue - значення, яке SQLite підставить
+     * у ВЖЕ ІСНУЮЧІ рядки під час автоміграції 1 -> 2 (у Kotlin-коді теж є дефолт).
+     */
+    @ColumnInfo(name = "meal_type", defaultValue = "Other") val mealType: String = "Other",
     /** Коли збережено (мілісекунди) - щоб показувати свіжі зверху. */
     @ColumnInfo(name = "saved_at") val savedAt: Long,
 )

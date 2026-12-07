@@ -9,6 +9,8 @@ data class SavedRecipe(
     val difficulty: String,
     val totalTimeMinutes: Int,
     val servings: Int,
+    /** v2 бази: тип страви. Для рецептів, збережених до міграції, - "Other". */
+    val mealType: String,
     /** З таблиці recipe_stats (1:1). null - статистики немає. */
     val caloriesPerServing: Int?,
     val rating: Double?,

@@ -59,6 +59,7 @@ private fun Recipe.toEntity(savedAt: Long) = RecipeEntity(
     prepTimeMinutes = prepTimeMinutes,
     cookTimeMinutes = cookTimeMinutes,
     servings = servings,
+    mealType = mealTypes.firstOrNull() ?: "Other",
     savedAt = savedAt,
 )
 
@@ -70,6 +71,7 @@ private fun SavedRecipeWithDetails.toDomain() = SavedRecipe(
     difficulty = recipe.difficulty,
     totalTimeMinutes = recipe.prepTimeMinutes + recipe.cookTimeMinutes,
     servings = recipe.servings,
+    mealType = recipe.mealType,
     caloriesPerServing = stats?.caloriesPerServing,
     rating = stats?.rating,
     ingredients = ingredients.sortedBy { it.position }.map { it.name },
