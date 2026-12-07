@@ -16,7 +16,8 @@ import androidx.room3.PrimaryKey
  * Історія версій (лаба 10, "одна зміна - одна версія"):
  *   v1 - початкова схема (лаба 9);
  *   v2 - recipes + meal_type (автоміграція, старі рядки отримують 'Other');
- *   v3 - recipes.image_url перейменовано на photo_url (автоміграція + AutoMigrationSpec).
+ *   v3 - recipes.image_url перейменовано на photo_url (автоміграція + AutoMigrationSpec);
+ *   v4 - ingredients.name розділено на name + note (ручна міграція MIGRATION_3_4).
  */
 
 /** Таблиця recipes: один збережений рецепт. id беремо з сервера, щоб не було дублікатів. */
@@ -75,5 +76,8 @@ data class IngredientEntity(
     @ColumnInfo(name = "recipe_id") val recipeId: Int,
     /** Порядок у списку (у SQL рядки не мають гарантованого порядку). */
     val position: Int,
+    /** v4: лише сам продукт - "Pizza dough". */
     val name: String,
+    /** v4: уточнення після першої коми - "store-bought". null, якщо коми не було. */
+    val note: String? = null,
 )

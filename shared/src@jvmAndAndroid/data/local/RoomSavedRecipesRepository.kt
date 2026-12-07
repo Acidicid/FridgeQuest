@@ -37,8 +37,10 @@ class RoomSavedRecipesRepository(
             )
             ingredientDao.deleteByRecipeId(recipe.id) // на випадок повторного збереження
             ingredientDao.insertAll(
-                recipe.ingredients.mapIndexed { index, name ->
-                    IngredientEntity(recipeId = recipe.id, position = index, name = name)
+                recipe.ingredients.mapIndexed { index, raw ->
+                    // v4: те саме правило, що й у MIGRATION_3_4 - старі й нові дані однакові
+                    val (name, note) = splitIngredient(raw)
+                    IngredientEntity(recipeId = recipe.id, position = index, name = name, note = note)
                 }
             )
         }
@@ -74,5 +76,5 @@ private fun SavedRecipeWithDetails.toDomain() = SavedRecipe(
     mealType = recipe.mealType,
     caloriesPerServing = stats?.caloriesPerServing,
     rating = stats?.rating,
-    ingredients = ingredients.sortedBy { it.position }.map { it.name },
+    ingredients = ingredients.sortedBy { it.position }.map { it.displayText() },
 )

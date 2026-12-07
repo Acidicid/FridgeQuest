@@ -16,13 +16,14 @@ import kotlinx.coroutines.*
  */
 @Database(
     entities = [RecipeEntity::class, RecipeStatsEntity::class, IngredientEntity::class],
-    version = 3,
+    version = 4,
     autoMigrations = [
         // 1 -> 2: нова колонка recipes.meal_type. Room сам порівнює 1.json і 2.json і пише SQL
         AutoMigration(from = 1, to = 2),
         // 2 -> 3: перейменування колонки. Без spec Room не знає: це rename чи delete+add?
         // (помилка збережена в docs/lab10/step2-rename-error-without-spec.png)
         AutoMigration(from = 2, to = 3, spec = Migration2To3::class),
+        // 3 -> 4: НЕ автоміграція - перетворення даних, див. MIGRATION_3_4 у Migrations.kt
     ],
 )
 @ConstructedBy(FridgeQuestDatabaseConstructor::class)
@@ -46,6 +47,7 @@ expect object FridgeQuestDatabaseConstructor : RoomDatabaseConstructor<FridgeQue
 fun getRoomDatabase(builder: RoomDatabase.Builder<FridgeQuestDatabase>): FridgeQuestDatabase =
     builder
         .setDriver(BundledSQLiteDriver())
+        .addMigrations(MIGRATION_3_4) // ручні міграції реєструються тут
         .setQueryCoroutineContext(Dispatchers.IO)
         .build()
 
